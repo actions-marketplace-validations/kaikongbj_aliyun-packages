@@ -97,8 +97,8 @@ function pickFile(distDir, platform, version, override) {
 
 function encode(s) { return encodeURIComponent(s); }
 
-function buildUrl(repoId, platform, version, fileName, versionDesc) {
-  const base = `https://packages.aliyun.com/api/protocol/${repoId}/generic/kvpac/files`;
+function buildUrl(repoId, repoName, platform, version, fileName, versionDesc) {
+  const base = `https://packages.aliyun.com/api/protocol/${repoId}/generic/${repoName}/files`;
   const remotePath = `${platform}/${version}/${fileName}`;
   const qp = `version=${encode(version)}&fileName=${encode(fileName)}&versionDescription=${encode(versionDesc || '')}`;
   return { base, remotePath, uploadUrl: `${base}/${remotePath}`, fullUrl: `${base}/${remotePath}?${qp}` };
@@ -138,6 +138,7 @@ async function main() {
   const username = getInput('username') || process.env.ALIYUN_PACKAGES_USERNAME;
   const password = getInput('password') || process.env.ALIYUN_PACKAGES_PASSWORD;
   const repoId = getInput('repository_id') || process.env.ALIYUN_PACKAGES_REPOSITORY_ID;
+  const repoName = getInput('repository_name') || 'kvpac';
   const platform = getInput('platform', true);
   const version = getInput('version', true);
   const fileOverride = getInput('file');
@@ -156,7 +157,7 @@ async function main() {
   const file = pickFile(distDir, platform, version, fileOverride);
   const fileName = path.basename(file);
   const fileSize = fs.statSync(file).size;
-  const { fullUrl, remotePath } = buildUrl(repoId, platform, version, fileName, versionDesc);
+  const { fullUrl, remotePath } = buildUrl(repoId, repoName, platform, version, fileName, versionDesc);
 
   console.log('Aliyun Upload:');
   console.log(`  Platform : ${platform}`);
