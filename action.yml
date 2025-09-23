@@ -15,6 +15,10 @@ inputs:
   repository_id:
     description: Aliyun repository ID (or env ALIYUN_PACKAGES_REPOSITORY_ID)
     required: false
+  repository_name:
+    description: Generic repository name (path segment after 'generic/'); defaults to 'kvpac'
+    default: kvpac
+    required: false
   platform:
     description: Target platform folder [windows|linux|macos]
     required: true
