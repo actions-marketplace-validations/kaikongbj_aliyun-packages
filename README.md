@@ -7,6 +7,7 @@ A reusable GitHub/Gitea composite Node action to upload artifacts to Aliyun (Yun
 - username (optional) — fallback env ALIYUN_PACKAGES_USERNAME
 - password (optional) — fallback env ALIYUN_PACKAGES_PASSWORD
 - repository_id (optional) — fallback env ALIYUN_PACKAGES_REPOSITORY_ID
+- repository_name (optional) — generic repository segment after 'generic/', default kvpac
 - platform (required) — windows | linux | macos
 - version (required) — e.g. 1.2.3
 - file (optional) — explicit local artifact path; if omitted, auto-detects
@@ -57,6 +58,16 @@ Use public_base to compute a stable URL when API doesn't return downloadUrl:
     platform: linux
     version: 1.2.3
     public_base: https://your-public-domain/kvpac
+```
+
+Specify a non-default generic repository name under your Aliyun account (defaults to kvpac):
+
+```yaml
+- uses: actions/yunxiao@v1
+  with:
+    platform: macos
+    version: 1.2.3
+    repository_name: myrepo
 ```
 
 ## Notes
