@@ -1,0 +1,64 @@
+name: Aliyun Packages Upload (Yunxiao)
+description: Upload artifact to Aliyun Packages (Yunxiao) generic repository and expose download URL/checksums for reuse in CI.
+author: KVPAC IDE Team
+branding:
+  color: blue
+  icon: upload-cloud
+
+inputs:
+  username:
+    description: Aliyun Packages username (can also come from env ALIYUN_PACKAGES_USERNAME)
+    required: false
+  password:
+    description: Aliyun Packages access token/password (or env ALIYUN_PACKAGES_PASSWORD)
+    required: false
+  repository_id:
+    description: Aliyun repository ID (or env ALIYUN_PACKAGES_REPOSITORY_ID)
+    required: false
+  platform:
+    description: Target platform folder [windows|linux|macos]
+    required: true
+  version:
+    description: Semantic version, used in remote path {platform}/{version}/{filename}
+    required: true
+  file:
+    description: Optional local artifact path; if omitted, auto-detects from dist_dir
+    required: false
+  dist_dir:
+    description: Directory to auto-detect artifact when file not provided
+    default: applications/electron/dist
+    required: false
+  version_description:
+    description: Optional version description metadata showed in Aliyun UI
+    required: false
+  timeout_ms:
+    description: Upload request timeout in ms
+    default: "300000"
+    required: false
+  retries:
+    description: Max retry attempts on transient errors
+    default: "5"
+    required: false
+  public_base:
+    description: Optional public base URL to compute a deterministic download URL as fallback
+    required: false
+
+outputs:
+  download_url:
+    description: Direct download URL returned by Aliyun API (if available)
+  computed_url:
+    description: Fallback composed URL using public_base/platform/version/filename (if public_base provided)
+  file_path:
+    description: Remote storage path inside repository, e.g. windows/1.2.3/YourApp.exe
+  md5:
+    description: MD5 checksum from server response (if provided)
+  sha1:
+    description: SHA1 checksum from server response (if provided)
+  sha256:
+    description: SHA256 checksum from server response (if provided)
+  size:
+    description: File size in bytes from server response (if provided)
+
+runs:
+  using: node20
+  main: index.js
