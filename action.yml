@@ -62,6 +62,8 @@ outputs:
     description: SHA256 checksum from server response (if provided)
   size:
     description: File size in bytes from server response (if provided)
+  file-urls:
+    description: JSON array with one direct download URL (or empty string if not available), for compatibility with existing workflows
 
 runs:
   using: node20
