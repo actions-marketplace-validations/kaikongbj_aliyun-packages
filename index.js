@@ -112,13 +112,18 @@ function uploadMultipart({ username, password, fullUrl, filePath, fieldName = 'f
     const fileName = path.basename(filePath);
     let stat; try { stat = fs.statSync(filePath); } catch (e) { return reject(e); }
     const preamble = `--${boundary}\r\n` +
-      `Content-Disposition: form-data; name='${fieldName}'; filename='${fileName}'\r\n` +
+      `Content-Disposition: form-data; name="${fieldName}"; filename="${fileName}"\r\n` +
       'Content-Type: application/octet-stream\r\n\r\n';
     const epilogue = `\r\n--${boundary}--\r\n`;
     const contentLength = Buffer.byteLength(preamble) + stat.size + Buffer.byteLength(epilogue);
     const options = {
       method: 'POST', hostname: u.hostname, port: u.port || (isHttps ? 443 : 80), path: u.pathname + (u.search || ''),
-      headers: { 'Content-Type': `multipart/form-data; boundary=${boundary}`, 'Content-Length': contentLength, 'Authorization': `Basic ${base64(`${username}:${password}`)}` },
+      headers: {
+        'Content-Type': `multipart/form-data; boundary=${boundary}`,
+        'Content-Length': contentLength,
+        'Accept': 'application/json',
+        'Authorization': `Basic ${base64(`${username}:${password}`)}`
+      },
     };
     const req = client.request(options, res => { let body = ''; res.on('data', d => body += d.toString()); res.on('end', () => resolve({ status: res.statusCode || 0, headers: res.headers, body })); });
     req.on('error', reject);
@@ -156,7 +161,12 @@ async function main() {
 
   const file = pickFile(distDir, platform, version, fileOverride);
   const fileName = path.basename(file);
-  const fileSize = fs.statSync(file).size;
+  const fileStat = fs.statSync(file);
+  const fileSize = fileStat.size;
+  if (!fileSize || fileSize <= 0) {
+    console.error(`Refuse to upload empty file: ${file}`);
+    process.exit(12);
+  }
   const { fullUrl, remotePath } = buildUrl(repoId, repoName, platform, version, fileName, versionDesc);
 
   console.log('Aliyun Upload:');
@@ -224,6 +234,9 @@ async function main() {
   if (sha1) setOutput('sha1', sha1);
   if (sha256) setOutput('sha256', sha256);
   if (size) setOutput('size', size);
+  // 兼容现有工作流: 输出 file-urls (JSON 数组或空串)
+  const urls = downloadUrl ? [downloadUrl] : (computedUrl ? [computedUrl] : []);
+  setOutput('file-urls', urls.length ? JSON.stringify(urls) : '');
 }
 
 main().catch(e => { console.error(e); process.exit(1); });
