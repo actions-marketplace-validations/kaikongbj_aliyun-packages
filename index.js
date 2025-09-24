@@ -194,10 +194,15 @@ async function main() {
 
   let downloadUrl = '';
   let md5 = '', sha1 = '', sha256 = '', size = '';
+  let serverPath = '';
   const raw = (last.body || '').trim();
   if (!json) json = tryParseJson(raw);
   if (json && json.data) {
     const d = json.data; downloadUrl = d.downloadUrl || ''; md5 = d.md5 || ''; sha1 = d.sha1 || ''; sha256 = d.sha256 || ''; size = `${d.size || ''}`;
+  } else if (json && json.object) {
+    const o = json.object; downloadUrl = o.url || downloadUrl; md5 = o.fileMd5 || md5; sha1 = o.fileSha1 || sha1; sha256 = o.fileSha256 || sha256; size = `${o.fileSize || size}`; serverPath = o.module || serverPath;
+  } else if (json && (json.url || json.fileMd5 || json.fileSha1 || json.fileSha256 || json.fileSize || json.module)) {
+    downloadUrl = json.url || downloadUrl; md5 = json.fileMd5 || md5; sha1 = json.fileSha1 || sha1; sha256 = json.fileSha256 || sha256; size = `${json.fileSize || size}`; serverPath = json.module || serverPath;
   } else {
     const m = raw.match(/\"downloadUrl\"\s*:\s*\"([^\"]+)\"/);
     if (m) downloadUrl = m[1];
@@ -205,7 +210,7 @@ async function main() {
 
   let computedUrl = '';
   if (!downloadUrl && publicBase) {
-    computedUrl = `${publicBase.replace(/\/$/, '')}/${remotePath}`;
+    computedUrl = `${publicBase.replace(/\/$/, '')}/${serverPath || remotePath}`;
   }
 
   if (downloadUrl) console.log('Download URL:', downloadUrl);
@@ -213,7 +218,8 @@ async function main() {
 
   setOutput('download_url', downloadUrl);
   setOutput('computed_url', computedUrl);
-  setOutput('file_path', remotePath);
+  const filePathOut = serverPath || remotePath;
+  setOutput('file_path', filePathOut);
   if (md5) setOutput('md5', md5);
   if (sha1) setOutput('sha1', sha1);
   if (sha256) setOutput('sha256', sha256);
